@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistem Sinkron Scan Barcode</title>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<style>
+body{
+    font-family: Arial;
+    padding:20px;
+    background:#f4f4f4;
+}
+.container{
+    display:flex;
+    gap:20px;
+}
+.camera-panel{
+    width:30%;
+}
+table{
+    width:70%;
+    border-collapse:collapse;
+    background:white;
+}
+th, td{
+    border:1px solid #ddd;
+    padding:8px;
+    text-align:center;
+}
+th{
+    background:#007bff;
+    color:white;
+}
+button{
+    padding:8px;
+    width:100%;
+    margin-bottom:10px;
+}
+</style>
+</head>
+<body>
+
+<h2>Sistem Scan 1 Kode 1 Baris</h2>
+
+<div class="container">
+
+<div class="camera-panel">
+<button onclick="startScanner('perlu')">📷 Scan Perlu Dikirim</button>
+<div id="perluScanner"></div>
+
+<button onclick="startScanner('dikirim')">📷 Scan Dikirim</button>
+<div id="dikirimScanner"></div>
+
+<button onclick="startScanner('return')">📷 Scan Return</button>
+<div id="returnScanner"></div>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>NO</th>
+<th>Kamera Produk</th>
+<th>Perlu Dikirim</th>
+<th>Dikirim</th>
+<th>Return</th>
+</tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+
+</div>
+
+<script>
+
+let dataBarang = {};
+
+function renderTable(){
+    const tbody = document.getElementById("tableBody");
+    tbody.innerHTML = "";
+    let no = 1;
+
+    for(let kode in dataBarang){
+        let item = dataBarang[kode];
+
+        tbody.innerHTML += `
+        <tr>
+            <td>${no++}</td>
+            <td>📷</td>
+            <td>${item.perlu}</td>
+            <td>${item.dikirim}</td>
+            <td>${item.return}</td>
+        </tr>
+        `;
+    }
+}
+
+function updateStatus(kode, tipe){
+
+    if(!dataBarang[kode]){
+        dataBarang[kode] = {
+            perlu: '',
+            dikirim: '',
+            return: ''
+        };
+    }
+
+    dataBarang[kode][tipe] = kode;
+
+    renderTable();
+}
+
+function startScanner(tipe){
+    const scannerId = tipe + "Scanner";
+    const html5QrCode = new Html5Qrcode(scannerId);
+
+    html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: 250 },
+        (decodedText) => {
+            updateStatus(decodedText, tipe);
+            html5QrCode.stop();
+            document.getElementById(scannerId).innerHTML = "";
+        },
+        () => {}
+    ).catch(err => {
+        alert("Kamera gagal: " + err);
+    });
+}
+
+</script>
+
+</body>
+</html>
